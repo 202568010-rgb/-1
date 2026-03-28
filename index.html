@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 타로 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 카드 플립 애니메이션을 위한 CSS */
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .back, .front {
+            backface-visibility: hidden;
+        }
+        .front {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center py-12 px-4">
+
+    <header class="text-center mb-16">
+        <h1 class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-3">
+            ✨ 신비한 타로 상담소
+        </h1>
+        <p class="text-slate-400 text-lg">당신의 고민을 떠올리며 카드를 선택하세요.</p>
+    </header>
+
+    <div id="card-container" class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
+        </div>
+
+    <div id="result-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-6 z-50">
+        <div class="bg-slate-900 border border-purple-500/50 p-10 rounded-3xl shadow-2xl max-w-xl w-full text-center">
+            <h2 class="text-sm font-bold text-purple-400 uppercase tracking-widest mb-3">당신이 뽑은 카드</h2>
+            <div id="modal-card-icon" class="text-7xl mb-6"></div>
+            <h3 id="modal-card-name" class="text-3xl font-bold text-purple-200 mb-5"></h3>
+            <p id="modal-card-meaning" class="text-slate-300 text-lg leading-relaxed mb-8"></p>
+            
+            <button onclick="closeModal()" class="bg-purple-600 hover:bg-purple-500 text-white px-10 py-3 rounded-full font-bold text-lg transition shadow-lg shadow-purple-900/30">
+                알겠습니다
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 타로 카드 데이터 (78장 중 일부 메이저 카드 예시)
+        const tarotCards = [
+            { name: "광대 (The Fool)", icon: "🃏", meaning: "새로운 시작, 모험, 자유. 아직 미숙하지만 무한한 가능성을 품고 있습니다." },
+            { name: "마법사 (The Magician)", icon: "🔮", meaning: "창조력, 기술, 능력 발휘. 당신의 재능을 세상 밖으로 꺼낼 완벽한 시기입니다." },
+            { name: "고위 여사제 (The High Priestess)", icon: "🌕", meaning: "직관, 신비, 내면의 목소리. 겉으로 드러난 상황보다 당신의 느낌에 집중하세요." },
+            { name: "황후 (The Empress)", icon: "👑", meaning: "풍요, 모성, 결실. 노력해온 일들이 풍성한 결과로 돌아오는 따뜻한 흐름입니다." },
+            { name: "황제 (The Emperor)", icon: "🏛️", meaning: "권위, 질서, 책임감. 확고한 리더십과 계획이 필요한 시점입니다. 안정을 찾게 될 거예요." }
+        ];
+
+        const container = document.getElementById('card-container');
+        const modal = document.getElementById('result-modal');
+
+        // 카드 생성 로직
+        function createCards() {
+            container.innerHTML = '';
+            // 실제 타로처럼 셔플하여 3장을 보여줍니다.
+            const shuffledDeck = [...tarotCards].sort(() => Math.random() - 0.5);
+            
+            for (let i = 0; i < 3; i++) {
+                const cardWrap = document.createElement('div');
+                cardWrap.className = "relative w-56 h-80 cursor-pointer perspective";
+                
+                cardWrap.innerHTML = `
+                    <div class="card-inner w-full h-full relative shadow-2xl rounded-2xl">
+                        <div class="back absolute w-full h-full bg-gradient-to-br from-indigo-900 to-purple-950 rounded-2xl border-4 border-slate-700 flex items-center justify-center text-5xl">
+                            <span class="opacity-40">✨</span>
+                        </div>
+                        <div class="front absolute w-full h-full bg-white text-slate-900 rounded-2xl border-4 border-purple-400 flex flex-col items-center justify-center p-6 text-center">
+                            <span class="text-6xl mb-4 card-icon"></span>
+                            <p class="font-bold text-xl card-name"></p>
+                        </div>
+                    </div>
+                `;
+
+                cardWrap.addEventListener('click', function() {
+                    if (this.classList.contains('active')) return;
+                    
+                    this.querySelector('.card-icon').innerText = shuffledDeck[i].icon;
+                    this.querySelector('.card-name').innerText = shuffledDeck[i].name;
+                    this.querySelector('.card-inner').classList.add('flipped');
+                    this.classList.add('active');
+
+                    // 결과 모달 표시
+                    setTimeout(() => showModal(shuffledDeck[i]), 800);
+                }, { once: true }); // 한 번만 클릭 가능하도록 설정
+
+                container.appendChild(cardWrap);
+            }
+        }
+
+        // 모달 표시 함수
+        function showModal(card) {
+            document.getElementById('modal-card-icon').innerText = card.icon;
+            document.getElementById('modal-card-name').innerText = card.name;
+            document.getElementById('modal-card-meaning').innerText = card.meaning;
+            modal.classList.remove('hidden');
+        }
+
+        // 모달 닫기 함수
+        function closeModal() {
+            modal.classList.add('hidden');
+            // 카드를 초기화하고 다시 생성합니다.
+            createCards();
+        }
+
+        // 초기 카드 생성 실행
+        createCards();
+
+    </script>
+</body>
+</html>
